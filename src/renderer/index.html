@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'"
+    />
+    <title>Stop Doomscrolling</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="view" id="stage">
+      <canvas id="preview"></canvas>
+      <video id="camera" playsinline muted></video>
+
+      <header class="top">
+        <div id="statusPill" class="pill pill-loading"><span class="dot"></span><span id="statusText">Loading…</span></div>
+        <div class="top-actions">
+          <button id="pauseBtn" class="icon-btn" title="Pause camera" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" id="pauseIcon"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+          </button>
+          <button id="settingsBtn" class="icon-btn" title="Settings">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="stage-empty" id="stageEmpty">
+        <div class="spinner"></div>
+        <p id="stageEmptyText">Loading on-device models…</p>
+        <button id="cameraSettingsBtn" class="btn btn-primary hidden">Open camera settings</button>
+      </div>
+
+      <div class="calibrate-veil hidden" id="calibrateVeil">
+        <div class="calibrate-count" id="calibrateCount">3</div>
+        <p>Look at your screen like you're working</p>
+      </div>
+
+      <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+    </main>
+
+    <div class="scrim hidden" id="scrim"></div>
+    <aside class="sheet" id="sheet" aria-hidden="true">
+      <div class="sheet-head">
+        <h2>Settings</h2>
+        <button class="icon-btn" id="closeSheet" title="Close">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <section>
+        <h3>Alert video</h3>
+        <div class="source" id="source">
+          <span class="source-label" id="sourceLabel">Built-in alert</span>
+          <span class="source-status" id="sourceStatus"></span>
+        </div>
+        <form class="row" id="ytForm">
+          <input id="ytInput" type="text" placeholder="Paste a YouTube link" spellcheck="false" autocomplete="off" />
+          <button class="btn btn-primary" type="submit" id="ytBtn">Use</button>
+        </form>
+        <div class="row">
+          <button class="btn" id="fileBtn">Choose file…</button>
+          <button class="btn" id="resetBtn">Built-in</button>
+          <button class="btn" id="testBtn">Test</button>
+        </div>
+      </section>
+
+      <section>
+        <h3>Detection</h3>
+        <label class="field">
+          <span>Sensitivity <b class="mono" id="sensVal"></b></span>
+          <input type="range" id="sensitivity" min="1" max="10" step="1" />
+        </label>
+        <label class="field">
+          <span>Trigger after <b class="mono" id="delayVal"></b></span>
+          <input type="range" id="delay" min="200" max="3000" step="100" />
+        </label>
+        <label class="toggle"><input type="checkbox" id="optPhone" /><span>Detect phone in view</span></label>
+        <button class="btn btn-block" id="calibrateBtn" disabled>Calibrate to my screen</button>
+      </section>
+
+      <p class="hint">Runs entirely on your device. Camera frames never leave this computer.</p>
+    </aside>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

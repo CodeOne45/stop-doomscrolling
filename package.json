@@ -1,0 +1,52 @@
+{
+  "name": "stop-doomscrolling",
+  "productName": "Stop Doomscrolling",
+  "version": "0.1.0",
+  "description": "A tiny on-device focus guard: plays a video the moment your eyes leave the screen to check your phone.",
+  "main": "src/main/main.js",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "postinstall": "node scripts/setup-vendor.mjs",
+    "setup": "node scripts/setup-vendor.mjs",
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win"
+  },
+  "build": {
+    "appId": "dev.stopdoomscrolling.app",
+    "productName": "Stop Doomscrolling",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg"
+      ],
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSCameraUsageDescription": "Stop Doomscrolling uses the camera on-device to notice when you look away at your phone. No video ever leaves your computer."
+      }
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.2.3"
+  }
+}

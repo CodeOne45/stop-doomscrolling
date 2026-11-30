@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; media-src 'self' app://media; style-src 'self' 'unsafe-inline'"
+    />
+    <title>Eyes up</title>
+    <style>
+      :root { --alert: #fb7185; --text: #f5f7fb; --muted: #9aa3b2; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: #000; color: var(--text); overflow: hidden;
+        font: 14px/1.4 ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; cursor: pointer; user-select: none; }
+      video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+      .bar {
+        position: absolute; left: 0; right: 0; top: 0; z-index: 2;
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 14px 18px; background: linear-gradient(#000c, #0000);
+        font-weight: 600;
+      }
+      .bar .tag { display: inline-flex; align-items: center; gap: 8px; }
+      .bar .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--alert); animation: pulse 1s infinite; }
+      .bar .hint { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+
+      .fallback { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center;
+        background: radial-gradient(circle at center, #2a0f17 0%, #000 70%); }
+      body.no-video .fallback { display: flex; }
+      body.no-video video { display: none; }
+      .ring { width: 160px; height: 160px; border-radius: 50%; display: grid; place-items: center; border: 3px solid var(--alert);
+        box-shadow: 0 0 60px #fb718566, inset 0 0 40px #fb718533; animation: breathe 1.2s ease-in-out infinite; }
+      .ring svg { width: 72px; height: 72px; color: var(--alert); }
+      .fallback h1 { margin: 0; font-size: clamp(28px, 6vw, 64px); letter-spacing: -0.03em; }
+      .fallback p { margin: 0; color: var(--muted); font-size: clamp(13px, 1.6vw, 18px); }
+      @keyframes pulse { 50% { opacity: .3; } }
+      @keyframes breathe { 50% { transform: scale(1.06); } }
+      body.mode-window { -webkit-app-region: drag; cursor: move; }
+      .bar { -webkit-app-region: drag; }
+      .snooze { -webkit-app-region: no-drag; pointer-events: auto; border: 0; border-radius: 8px; padding: 5px 10px;
+        background: #ffffff26; color: #fff; font: 600 12px inherit; cursor: pointer; }
+      .snooze:hover { background: #ffffff40; }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <span class="tag"><span class="dot"></span><span>Put the phone down</span></span>
+      <button id="snooze" class="snooze">Snooze 15s</button>
+    </div>
+    <video id="v" playsinline loop preload="auto"></video>
+    <div class="fallback">
+      <div class="ring">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="2" width="12" height="20" rx="2.5" /><path d="M11 18h2" /><path d="M3 3l18 18" />
+        </svg>
+      </div>
+      <h1>Put the phone down.</h1>
+      <p>Look back at your screen to continue.</p>
+    </div>
+    <script src="overlay.js"></script>
+  </body>
+</html>

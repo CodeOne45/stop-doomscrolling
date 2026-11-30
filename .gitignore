@@ -1,0 +1,7 @@
+node_modules/
+dist/
+# fetched by `npm install` (scripts/setup-vendor.mjs)
+src/renderer/vendor/
+src/renderer/models/
+.DS_Store
+*.log
