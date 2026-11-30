@@ -177,6 +177,7 @@ function tick() {
   if (!document.hidden) {
     draw(sample);
     renderMeter();
+    renderSignals(lastEval);
   }
 }
 
@@ -338,6 +339,20 @@ function renderMeter() {
   fill.style.background = score >= 1 ? 'var(--alert)' : score >= 0.7 ? 'var(--warn)' : 'var(--focus)';
 }
 
+// Small "Eyes" / "Phone" chips on the camera view.
+let lastSignalsKey = '';
+function renderSignals(ev) {
+  const eyes = !ev || ev.learning ? '' : ev.eyesAway ? 'warn' : 'ok';
+  const phone = !settings.phone ? 'off' : ev?.phone ? 'bad' : '';
+  const key = eyes + '|' + phone;
+  if (key === lastSignalsKey) return;
+  lastSignalsKey = key;
+  $('sigEyes').className = `signal ${eyes}`;
+  $('sigEyes').title = eyes === 'warn' ? 'Eyes off the screen' : eyes === 'ok' ? 'Eyes on the screen' : 'Learning your pose';
+  $('sigPhone').className = `signal ${phone}`;
+  $('sigPhone').title = phone === 'off' ? 'Phone detection is off' : phone ? 'Phone in view' : 'No phone in view';
+}
+
 // ------------------------------------------------------------------ status
 let lastStatusKey = '';
 function renderState(ev, now) {
@@ -348,7 +363,7 @@ function renderState(ev, now) {
     text = state === 'test' ? 'Test: drag the video where you want it' : 'On your phone';
   } else if (state === 'away') {
     kind = 'warn';
-    text = 'Phone + eyes away';
+    text = settings.phone ? 'Phone + eyes away' : 'Eyes away';
   } else if (now < snoozeUntil) {
     kind = 'loading';
     text = `Snoozed ${Math.ceil((snoozeUntil - now) / 1000)}s`;
@@ -360,7 +375,7 @@ function renderState(ev, now) {
     text = 'Phone spotted';
   } else {
     kind = 'focus';
-    text = ev.eyesAway ? 'Eyes away (no phone)' : 'Focused';
+    text = ev.eyesAway ? (settings.phone ? 'Eyes away (no phone)' : 'Eyes away') : 'Focused';
   }
   if (kind + text !== lastStatusKey) {
     lastStatusKey = kind + text;
@@ -461,6 +476,20 @@ function applySettingsToUI() {
   $('delay').value = settings.delay;
   $('delayVal').textContent = `${(settings.delay / 1000).toFixed(1)}s`;
   $('optPhone').checked = settings.phone;
+  $('phoneHint').textContent = settings.phone
+    ? 'Alerts only when a phone is visible and your eyes are away'
+    : 'Off: looking away alone triggers the alert';
+}
+
+const MODE_HINTS = {
+  window: 'A small window you can drag and resize. It reopens where you left it.',
+  fullscreen: 'Covers the whole screen. Click it to snooze.',
+};
+function showMode(mode) {
+  for (const b of document.querySelectorAll('#modeSeg button')) {
+    b.setAttribute('aria-checked', String(b.dataset.mode === mode));
+  }
+  $('modeHint').textContent = MODE_HINTS[mode];
 }
 
 function bindUI() {
@@ -479,7 +508,13 @@ function bindUI() {
   $('optPhone').addEventListener('change', (e) => {
     settings.phone = e.target.checked;
     saveSettings();
+    applySettingsToUI();
   });
+
+  sds.getOverlayMode().then(showMode);
+  for (const b of document.querySelectorAll('#modeSeg button')) {
+    b.addEventListener('click', async () => showMode(await sds.setOverlayMode(b.dataset.mode)));
+  }
 
   $('ytForm').addEventListener('submit', (e) => {
     e.preventDefault();

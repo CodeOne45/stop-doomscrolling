@@ -1,7 +1,9 @@
 // Turns raw face / phone signals into one decision:
 //   ALERT = a phone is visible  AND  your eyes are off the screen.
 // Looking at the keyboard (no phone) or a phone lying in view while you keep
-// working (eyes on screen) does not trigger. Pure logic, no DOM.
+// working (eyes on screen) does not trigger. With phone detection turned off
+// (opts.phone === false) your eyes alone decide, using a stricter gaze bar.
+// Pure logic, no DOM.
 
 const RAD2DEG = 180 / Math.PI;
 
@@ -59,11 +61,12 @@ export class AttentionModel {
 
   /**
    * @param {{face:boolean,pitch?:number,yaw?:number,eyeDown?:number,blink?:number}} s
-   * @param {{sensitivity:number}} opts
+   * @param {{sensitivity:number, phone?:boolean}} opts
    * @param {number} now
    */
   evaluate(s, opts, now) {
     const k = sensitivityFactor(opts.sensitivity);
+    const needPhone = opts.phone !== false;
 
     // --- phone: at least 2 confident sightings within the last 1.5 s
     const phoneThr = 0.5 - (opts.sensitivity - 1) * 0.025; // 0.50 .. 0.28
@@ -75,7 +78,7 @@ export class AttentionModel {
       this.smooth = null;
       // Can't see your eyes at all -> they're not on the screen.
       const eyesAway = Boolean(this.baseline);
-      return { away: phone && eyesAway, eyesAway, phone, face: false, gaze: eyesAway ? 1 : 0, phoneScore: this.phoneScore };
+      return { away: eyesAway && (phone || !needPhone), eyesAway, phone, face: false, gaze: eyesAway ? 1 : 0, phoneScore: this.phoneScore };
     }
 
     // Light smoothing to kill jitter without adding noticeable latency.
@@ -113,8 +116,10 @@ export class AttentionModel {
     // A visible phone already confirms intent, so the gaze bar can be lower.
     const gaze = Math.max(downN, yawN) / 0.6;
     const eyesAway = gaze >= 1;
+    // Without a phone to confirm it, require the full head / eye movement.
+    const away = needPhone ? phone && eyesAway : gaze >= 1 / 0.6;
 
-    return { away: phone && eyesAway, eyesAway, phone, face: true, gaze, phoneScore: this.phoneScore };
+    return { away, eyesAway, phone, face: true, gaze, phoneScore: this.phoneScore };
   }
 }
 

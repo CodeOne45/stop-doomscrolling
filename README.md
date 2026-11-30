@@ -1,21 +1,24 @@
 # Stop Doomscrolling
 
 A small desktop app for **macOS and Windows** that watches your webcam and plays a video
-the moment your eyes leave the screen to check your phone.
+the moment you look away from the screen at your phone.
 
 Everything runs **on your device**. Camera frames are never saved or sent anywhere.
 
 ## What it does
 
-- A small window that shows **only your camera**, with your eyes and irises traced live, and
-  phones boxed in red when they show up on camera.
-- **Detects distraction** when your head tilts down or turns away, your eyes look down, your face
-  leaves the frame, or a phone appears on camera.
+- A small window that shows **only your camera**, with your eyes and irises traced live and
+  phones boxed in red. Two small **Eyes** / **Phone** indicators show what it sees.
+- **Fires only when both are true:** a phone is visible on camera **and** your eyes are off the
+  screen (head tilted down or turned away, eyes looking down, or face out of frame).
+  Looking down at your keyboard with no phone in view does not trigger it.
 - **Plays an alert video** over everything:
   - a **YouTube link**. It is loaded muted in the background ahead of time, so it starts in about 0.2 s.
   - a **local video file** (mp4 / mov / webm). It starts in under 0.1 s.
   - or a built-in "put the phone down" screen with a beep.
-- The alert stops as soon as you look back at the screen. Click it to snooze for 15 s.
+- **Window or full screen.** By default the video opens in a small window you can drag and
+  resize; it reopens in the same place next time. Switch to full screen in Settings.
+- The alert stops as soon as you look back at the screen. Snooze it for 15 s from the video.
 
 ## Quick start
 
@@ -31,7 +34,8 @@ npm start
 On first launch, allow camera access. Then open **⚙ Settings** (top right):
 
 1. Paste a YouTube link and press **Use**, or click **Choose file…**.
-2. Click **Test** to preview the alert.
+2. Click **Test** to preview the alert. In window mode, drag and resize the video to where you
+   want it, then click **Done**.
 3. Optionally, sit the way you normally work and click **Calibrate to my screen**. Otherwise the
    app learns your pose automatically during the first couple of seconds.
 
@@ -39,7 +43,8 @@ On first launch, allow camera access. Then open **⚙ Settings** (top right):
 | --- | --- |
 | Sensitivity | Lower = you can move more before it triggers. Higher = catches small glances. |
 | Trigger after | How long you must look away before the video plays (0.2–3 s). |
-| Detect phone in view | Fires as soon as a phone is visible to the camera. |
+| Show video as | **Window** (movable, remembers its place) or **Full screen**. |
+| Require a phone in view | On (default): alerts only when a phone is visible *and* your eyes are away. Off: looking away alone triggers it. |
 
 If you get false alarms, recalibrate first. Then lower the sensitivity.
 
@@ -64,8 +69,8 @@ is already in `build/entitlements.mac.plist`.
 webcam ──► MediaPipe FaceLandmarker (478 landmarks, iris, blendshapes, head pose)  ~30 fps
       └──► MediaPipe ObjectDetector (EfficientDet-Lite0, "cell phone" only)          ~10 fps
                          │
-                 attention.js  — compares head pitch / yaw and eye-look-down against
-                                 your calibrated baseline, plus phone presence
+                 attention.js  — eyes away (head pitch / yaw, eye-look-down vs. your
+                                 calibrated baseline) AND phone in view
                          │
                  app.js state machine: focused → away (debounce) → alert
                          │
@@ -89,8 +94,8 @@ webcam ──► MediaPipe FaceLandmarker (478 landmarks, iris, blendshapes, hea
 
 ## Known limitations
 
-- The camera has to see you. A phone held completely out of view is caught by your head and eye
-  pose, not by phone detection.
+- The camera has to see the phone. A phone held below the camera's view won't trigger the alert
+  unless you turn off **Require a phone in view**.
 - Very dim rooms and strong backlight reduce accuracy.
 - Detection keeps running while the window is minimised, but the app quits when you close the window.
 

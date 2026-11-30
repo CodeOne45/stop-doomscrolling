@@ -37,6 +37,11 @@
         <p>Look at your screen like you're working</p>
       </div>
 
+      <div class="signals" id="signals">
+        <span class="signal" id="sigEyes"><span class="dot"></span>Eyes</span>
+        <span class="signal" id="sigPhone"><span class="dot"></span>Phone</span>
+      </div>
+
       <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
     </main>
 
@@ -64,6 +69,12 @@
           <button class="btn" id="resetBtn">Built-in</button>
           <button class="btn" id="testBtn">Test</button>
         </div>
+        <div class="field-label">Show video as</div>
+        <div class="segmented" id="modeSeg" role="radiogroup" aria-label="Show video as">
+          <button type="button" role="radio" data-mode="window">Window</button>
+          <button type="button" role="radio" data-mode="fullscreen">Full screen</button>
+        </div>
+        <p class="hint hint-tight" id="modeHint"></p>
       </section>
 
       <section>
@@ -76,7 +87,7 @@
           <span>Trigger after <b class="mono" id="delayVal"></b></span>
           <input type="range" id="delay" min="200" max="3000" step="100" />
         </label>
-        <label class="toggle"><input type="checkbox" id="optPhone" /><span>Detect phone in view</span></label>
+        <label class="toggle"><input type="checkbox" id="optPhone" /><span>Require a phone in view<small id="phoneHint"></small></span></label>
         <button class="btn btn-block" id="calibrateBtn" disabled>Calibrate to my screen</button>
       </section>
 
