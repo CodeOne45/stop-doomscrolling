@@ -342,7 +342,7 @@ function renderMeter() {
 // Small "Eyes" / "Phone" chips on the camera view.
 let lastSignalsKey = '';
 function renderSignals(ev) {
-  const eyes = !ev || ev.learning ? '' : ev.eyesAway ? 'warn' : 'ok';
+  const eyes = paused || !ev || ev.learning ? '' : ev.eyesAway ? 'warn' : 'ok';
   const phone = !settings.phone ? 'off' : ev?.phone ? 'bad' : '';
   const key = eyes + '|' + phone;
   if (key === lastSignalsKey) return;
@@ -431,7 +431,7 @@ function showSource(info) {
   $('sourceLabel').title = info.label;
   const st = $('sourceStatus');
   const text = {
-    ready: info.type === 'builtin' ? 'Ready · no video, just a full-screen reminder' : 'Ready · starts instantly',
+    ready: info.type === 'builtin' ? 'Ready · a "put the phone down" screen with a beep' : 'Ready · starts instantly',
     loading: 'Preparing video…',
     error: info.error || 'Could not load this video',
   }[info.status];
@@ -554,6 +554,8 @@ function bindUI() {
       lastStatusKey = '';
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       $('meterFill').style.width = '0%';
+      lastEval = null;
+      renderSignals(null);
     } else {
       btn.disabled = true;
       if (await startCamera()) {

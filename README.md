@@ -5,6 +5,10 @@ the moment you look away from the screen at your phone.
 
 Everything runs **on your device**. Camera frames are never saved or sent anywhere.
 
+<p align="center">
+  <img src="docs/demo.gif" alt="Picking up a phone while coding: the app spots the phone and eyes looking away, and an alert video pops up over the code editor" width="340" />
+</p>
+
 ## What it does
 
 - A small window that shows **only your camera**, with your eyes and irises traced live and
@@ -32,6 +36,10 @@ npm start
 ```
 
 On first launch, allow camera access. Then open **⚙ Settings** (top right):
+
+<p align="center">
+  <img src="docs/settings.png" alt="The Settings panel: alert video source, Window or Full screen, sensitivity, trigger delay and the Require a phone in view toggle" width="420" />
+</p>
 
 1. Paste a YouTube link and press **Use**, or click **Choose file…**.
 2. Click **Test** to preview the alert. In window mode, drag and resize the video to where you
